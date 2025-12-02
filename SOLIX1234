@@ -1,0 +1,93 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ====== CREATE SCREEN GUI ======
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SOLIXScriptsGUI"
+screenGui.Parent = playerGui
+
+-- ====== CREATE FRAME ======
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 400)
+frame.Position = UDim2.new(0.5, -125, 0.5, -200)
+frame.BackgroundColor3 = Color3.fromRGB(50,50,50)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- ====== PLAYER LABELS ======
+local playerLabels = {}
+local maxPlayers = 7
+local padding = 35
+local startY = 10
+
+local function updatePlayerList()
+	-- Clear previous labels
+	for _, label in pairs(playerLabels) do
+		if label and label.Parent then
+			label:Destroy()
+		end
+	end
+	playerLabels = {}
+
+	local y = startY
+	local count = 0
+	for _, p in pairs(Players:GetPlayers()) do
+		if p ~= player then -- don't include yourself
+			count = count + 1
+			if count > maxPlayers then break end
+
+			local nameLabel = Instance.new("TextLabel")
+			nameLabel.Size = UDim2.new(0, 230, 0, 30)
+			nameLabel.Position = UDim2.new(0, 10, 0, y)
+			nameLabel.BackgroundColor3 = Color3.fromRGB(70,70,70)
+			nameLabel.TextColor3 = Color3.fromRGB(255,255,255)
+			nameLabel.Text = p.Name
+			nameLabel.Parent = frame
+
+			playerLabels[p.UserId] = nameLabel
+			y = y + padding
+		end
+	end
+
+	return y
+end
+
+local lastY = updatePlayerList()
+
+-- Update list when players join or leave
+Players.PlayerAdded:Connect(function()
+	lastY = updatePlayerList()
+end)
+Players.PlayerRemoving:Connect(function()
+	lastY = updatePlayerList()
+end)
+
+-- ====== BLOCK BUTTON ======
+local blockButton = Instance.new("TextButton")
+blockButton.Size = UDim2.new(0, 230, 0, 50)
+blockButton.Position = UDim2.new(0, 10, 0, lastY + 10)
+blockButton.Text = "Block Player"
+blockButton.BackgroundColor3 = Color3.fromRGB(255,100,100)
+blockButton.TextColor3 = Color3.fromRGB(255,255,255)
+blockButton.Parent = frame
+
+-- Instant block function
+local function Block()
+	local targetPlayer = Players:GetPlayers()[2] -- example: blocks first other player
+	if targetPlayer then
+		print("BLOCKED: "..targetPlayer.Name)
+		-- your block logic here
+	end
+end
+
+blockButton.MouseButton1Click:Connect(Block)
+
+-- Optional keyboard support (F key)
+UIS.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.KeyCode == Enum.KeyCode.F then
+		Block()
+	end
+end)
